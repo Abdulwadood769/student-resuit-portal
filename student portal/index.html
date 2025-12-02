@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result Portal</title>
+    <style>
+        /* CSS Styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            text-align: left;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; 
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: left;
+            background-color: #e9ecef;
+        }
+        .result-box p {
+            margin: 8px 0;
+        }
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+        .pass {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏆 Student Result Portal</h2>
+    <label for="rollNumber">Enter your **Roll Number**:</label>
+    <input type="text" id="rollNumber" placeholder="e.g., KHI-101">
+    
+    <label for="cnic">Enter your **CNIC**:</label>
+    <input type="text" id="cnic" placeholder="e.g., 42101-1234567-8">
+    
+    <button onclick="checkResult()">Check Result</button>
+
+    <div id="resultOutput" class="result-box" style="display: none;">
+        </div>
+</div>
+
+<script>
+    // JavaScript Code
+    // 1. Student Data Store (10 Students)
+    // Marks are out of a total of 500
+    const totalMarks = 500;
+    const studentsData = [
+        // Using Pakistani names and localized CNIC format (5 digits-7 digits-1 digit)
+        { roll: "KHI-101", cnic: "42101-1234567-8", name: "Ayesha Khan", marks: 460 },
+        { roll: "KHI-102", cnic: "42101-2345678-9", name: "Muhammad Ali", marks: 335 },
+        { roll: "KHI-103", cnic: "42101-3456789-0", name: "Zara Sheikh", marks: 405 },
+        { roll: "LHR-104", cnic: "35201-4567890-1", name: "Imran Hussain", marks: 290 },
+        { roll: "LHR-105", cnic: "35201-5678901-2", name: "Sana Tariq", marks: 490 },
+        { roll: "ISB-106", cnic: "61101-6789012-3", name: "Fahad Jamil", marks: 340 },
+        { roll: "ISB-107", cnic: "61101-7890123-4", name: "Rabia Malik", marks: 250 }, // Will Fail (50%)
+        { roll: "ISB-108", cnic: "61101-8901234-5", name: "Asad Qureshi", marks: 440 },
+        { roll: "QUE-109", cnic: "54201-9012345-6", name: "Hina Baloch", marks: 375 },
+        { roll: "QUE-110", cnic: "54201-0123456-7", name: "Zain Ahmed", marks: 300 } // Will Fail (60%)
+    ];
+
+    // Function to calculate Grade
+    function calculateGrade(percentage) {
+        if (percentage >= 90) return 'A+';
+        if (percentage >= 80) return 'A';
+        if (percentage >= 70) return 'B'; // PASS threshold
+        if (percentage >= 60) return 'C';
+        if (percentage >= 50) return 'D';
+        return 'F'; // Fail Grade
+    }
+
+    // Function to handle result check
+    function checkResult() {
+        const rollInput = document.getElementById('rollNumber').value.trim();
+        const cnicInput = document.getElementById('cnic').value.trim();
+        const resultOutput = document.getElementById('resultOutput');
+        
+        // 2. Find the student using Roll Number and CNIC
+        const student = studentsData.find(s => 
+            s.roll.toLowerCase() === rollInput.toLowerCase() && 
+            s.cnic === cnicInput
+        );
+
+        resultOutput.style.display = 'block';
+
+        if (student) {
+            // 3. Calculate Percentage
+            const percentage = (student.marks / totalMarks) * 100;
+            
+            // 4. Determine Pass/Fail (Condition: <70% is Fail)
+            const isPassed = percentage >= 70;
+            const statusClass = isPassed ? 'pass' : 'fail';
+            const statusText = isPassed ? 'PASS' : 'FAIL';
+            
+            // 5. Determine Grade
+            const grade = calculateGrade(percentage);
+
+            // 6. Display Result in English
+            resultOutput.innerHTML = `
+                <p><strong>Name:</strong> ${student.name}</p>
+                <p><strong>Roll Number:</strong> ${student.roll}</p>
+                <p><strong>Total Marks:</strong> ${student.marks} / ${totalMarks}</p>
+                <p><strong>Percentage:</strong> ${percentage.toFixed(2)}%</p>
+                <p><strong>Grade:</strong> ${grade}</p>
+                <p><strong>Status:</strong> <span class="${statusClass}">${statusText}</span></p>
+            `;
+
+        } else {
+            // Display Error
+            resultOutput.innerHTML = `<p class="fail">Sorry! The Roll Number or CNIC entered is incorrect.</p>`;
+        }
+    }
+</script>
+
+</body>
+</html>
